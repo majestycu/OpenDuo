@@ -18,13 +18,14 @@ from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 from gi.repository import Gtk4LayerShell as LayerShell
 
 from . import apps as applist
-from . import launchermodel, penscroll
+from . import launchermodel, penscroll, swipeclose
 from .i18n import _
 
 # The A-Z index keeps this far from the panel's right edge: a touch that
 # starts in duo-wc's edge strip (20 px) would be held back as a possible
 # back swipe.
 INDEX_EDGE_GAP = 22
+OPEN_MS = 250  # the grid's rise-in (style.css .duo-launcher.opening)
 
 
 class Tile(Gtk.FlowBoxChild):
@@ -226,13 +227,20 @@ class AppGrid(Gtk.Window):
         self.stack.set_vexpand(True)
         self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.stack.set_transition_duration(150)
+        self.stack.set_hhomogeneous(False)
+        self.stack.set_vhomogeneous(False)
         self.stack.add_named(scroll, "grid")
         self.stack.add_named(self._list_view(), "list")
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box = swipeclose.SheetBox(orientation=Gtk.Orientation.VERTICAL)
         box.append(row)
         box.append(self.stack)
         self.set_child(box)
+        self.content_box = box
+        # A swipe down closes the grid once its list is scrolled to the top.
+        swipeclose.install(
+            box, swipeclose.DOWN, self._shown_scroll, self.close_grid
+        )
         self.view = None
         self.set_view(launchermodel.read_view())
 
@@ -245,6 +253,9 @@ class AppGrid(Gtk.Window):
 
     def connector(self):
         return self.monitor.get_connector()
+
+    def _shown_scroll(self):
+        return self.list_scroll if self.view == "list" else self.scroll
 
     # -- the list view ------------------------------------------------------------
 
@@ -465,6 +476,8 @@ class AppGrid(Gtk.Window):
         # still on the field would enable its text input as the grid takes
         # the keyboard) and once more after (GTK focuses on map).
         self._unfocus()
+        self.content_box.reset()
+        swipeclose.replay_animation(self, "opening", OPEN_MS)
         self.present()
         GLib.idle_add(self._unfocus)
         self.shell.grid_changed()
@@ -500,6 +513,7 @@ class AppGrid(Gtk.Window):
 
     def _closed(self):
         self.remove_css_class("closing")
+        self.content_box.reset()
         if self.get_visible():
             self._unfocus()
             self.set_visible(False)

@@ -34,8 +34,7 @@ button {
 /* -- motion ------------------------------------------------------------------- */
 
 @keyframes sd-sheet-in {
-  from { opacity: 0; transform: translateY(-48px); }
-  70% { opacity: 1; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(-40px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -45,14 +44,12 @@ button {
 }
 
 @keyframes sd-rise-in {
-  from { opacity: 0; transform: translateY(36px) scale(0.96); }
-  70% { opacity: 1; transform: translateY(-3px) scale(1.005); }
+  from { opacity: 0; transform: translateY(32px); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes sd-drop-in {
-  from { opacity: 0; transform: translateY(-24px) scale(0.97); }
-  70% { opacity: 1; transform: translateY(2px); }
+  from { opacity: 0; transform: translateY(-20px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -140,6 +137,39 @@ window.duo-bar {
   opacity: 0.85;
 }
 
+/* -- launch splash (launchsplash.py) -------------------------------------------- */
+
+@keyframes sd-splash-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sd-splash-icon-in {
+  from { opacity: 0; transform: scale(0.55); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sd-splash-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+window.duo-splash {
+  background-color: @sd_sheet;
+}
+
+window.duo-splash.opening {
+  animation: sd-splash-in 140ms ease-out;
+}
+
+window.duo-splash.opening .splash-icon {
+  animation: sd-splash-icon-in 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+window.duo-splash.closing {
+  animation: sd-splash-out 140ms ease-out forwards;
+}
+
 /* -- quick menu ------------------------------------------------------------------ */
 
 window.duo-quick {
@@ -149,7 +179,10 @@ window.duo-quick {
 .duo-quick .sheet {
   background-color: @sd_sheet;
   border-radius: 0 0 28px 28px;
-  animation: sd-sheet-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duo-quick .sheet.opening {
+  animation: sd-sheet-in 250ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
 .duo-quick .sheet.closing {
@@ -332,7 +365,7 @@ button.destructive,
   border: 1px solid @sd_outline;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
   margin: 2px 2px 14px 2px;
-  animation: sd-drop-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sd-drop-in 200ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
 .notification.critical,
@@ -385,8 +418,8 @@ window.duo-launcher {
   background-color: @sd_sheet;
 }
 
-.duo-launcher > box {
-  animation: sd-rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+window.duo-launcher.opening > box {
+  animation: sd-rise-in 250ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
 window.duo-launcher.closing > box {
@@ -549,7 +582,7 @@ window.duo-dock {
   background-color: rgba(28, 30, 37, 0.94);
   border-radius: 28px;
   border: 1px solid @sd_outline;
-  animation: sd-rise-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sd-rise-in 250ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
 window.duo-dock.closing {
@@ -644,7 +677,7 @@ window.duo-volume, window.duo-android-start {
   font-size: 14px;
   font-weight: 600;
   margin: 16px 16px 4px 16px;
-  animation: sd-drop-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sd-drop-in 200ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
 .volume-pill {
@@ -656,7 +689,7 @@ window.duo-volume, window.duo-android-start {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
   color: @sd_text;
   margin: 4px 4px 16px 4px;
-  animation: sd-drop-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sd-drop-in 200ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
 .volume-pill image {
@@ -707,7 +740,7 @@ window.duo-home {
    still fills the page. */
 .duo-home .home-header {
   padding: 12px 20px 6px 20px;
-  animation: sd-fade-in 400ms ease-out;
+  animation: sd-fade-in 150ms ease-out;
 }
 
 .duo-home .home-time {
@@ -780,8 +813,14 @@ window.duo-home {
   border-radius: 18px;
 }
 
-.duo-home .home-cell:active {
-  background-color: rgba(255, 255, 255, 0.08);
+.duo-home .home-icon {
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+/* Pressed: the icon dips like on a phone; no box behind the cell. */
+.duo-home .home-cell:active .home-icon {
+  opacity: 0.75;
+  transform: scale(0.92);
 }
 
 .duo-home .home-label {
@@ -790,8 +829,9 @@ window.duo-home {
   color: @sd_text;
 }
 
+/* Edit mode: the badges mark it; no grid of boxes behind the cells. */
 .duo-home.editing .home-cell {
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: transparent;
 }
 
 .duo-home button.home-badge {
@@ -887,7 +927,7 @@ window.duo-confirm {
   border: 1px solid @sd_outline;
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
   margin: 8px;
-  animation: sd-rise-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sd-rise-in 250ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
 .duo-confirm .confirm-title {
@@ -1149,7 +1189,7 @@ window.duo-deskmenu {
   background-color: @sd_card;
   border: 1px solid @sd_outline;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
-  animation: sd-rise-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sd-rise-in 200ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
 .duo-deskmenu entry {
@@ -1200,4 +1240,28 @@ window.duo-deskmenu {
 
 .duo-deskmenu .foot button:hover {
   background-color: @sd_card_raised;
+}
+
+/* -- shape fixes (openduo-custom) ----------------------------------------------- */
+/* Circles stay circles: the round buttons kept a 22-23 px radius on a box
+   that Adwaita's padding made larger, which drew a squircle. GTK scales a
+   radius larger than half the box down to a full circle or pill. */
+.duo-quick button.round,
+.duo-launcher .close {
+  padding: 0;
+  border-radius: 9999px;
+}
+
+/* Small text buttons on the sheets (Auto, Clear all, Cancel, the confirm
+   button) were Adwaita's near-square 6 px corners next to 20 px cards:
+   pills, as on a phone. */
+.duo-quick .slider-row button,
+.duo-quick .list-head button,
+.duo-quick .confirm button,
+.duo-launcher .search-row button {
+  border-radius: 9999px;
+}
+
+.duo-quick .slider-row button {
+  padding: 6px 16px;
 }

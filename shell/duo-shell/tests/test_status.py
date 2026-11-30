@@ -69,6 +69,15 @@ class Wifi(unittest.TestCase):
         self.assertIsNone(status.wifi_bars(None))
         self.assertIsNone(status.wifi_from_wpa(self.STATUS, "RSSI=-9999\n")["rssi"])
 
+    def test_ssid_escapes_are_decoded(self):
+        # wpa_supplicant prints bytes outside printable ASCII as \xNN.
+        st = "wpa_state=COMPLETED\nssid=NU MAI STRICA\\xc8\\x9aI\n"
+        self.assertEqual(status.wifi_from_wpa(st, None)["ssid"], "NU MAI STRICA\u021aI")
+        self.assertEqual(status.wpa_unescape('a\\"b\\\\c'), 'a"b\\c')
+        self.assertEqual(status.wpa_unescape("plain"), "plain")
+        self.assertIsNone(status.wpa_unescape(None))
+        self.assertEqual(status.wpa_unescape("bad\\xZZ"), "bad\\xZZ")
+
 
 if __name__ == "__main__":
     unittest.main()

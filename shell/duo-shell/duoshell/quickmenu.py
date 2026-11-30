@@ -54,6 +54,7 @@ from . import (
     mobilemodel,
     penscroll,
     quickpages,
+    swipeclose,
     system,
     timefmt,
     torchmodel,
@@ -63,6 +64,7 @@ from .i18n import _, ngettext
 from .notifications import card
 
 CLOSE_MS = 170
+OPEN_MS = 250  # the sheet's slide-in (style.css .sheet.opening)
 COLUMNS = 3  # tiles in a row
 TORCH_POLL_MS = 1000
 
@@ -201,7 +203,7 @@ class QuickMenu(Gtk.Window):
         LayerShell.set_exclusive_zone(self, -1)
         LayerShell.set_keyboard_mode(self, LayerShell.KeyboardMode.NONE)
 
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        outer = swipeclose.SheetBox(orientation=Gtk.Orientation.VERTICAL)
         outer.add_css_class("sheet")
         self.sheet = outer
         self.closing = None
@@ -397,6 +399,7 @@ class QuickMenu(Gtk.Window):
         scroll.set_vexpand(True)
         scroll.set_child(content)
         outer.append(scroll)
+        self.scroll = scroll
 
         handle = Gtk.Button()
         handle.add_css_class("handle")
@@ -407,6 +410,8 @@ class QuickMenu(Gtk.Window):
         self._drag_closes(handle)
         outer.append(handle)
         self.set_child(outer)
+        # A swipe up anywhere on the sheet closes it, once its list is at the end.
+        swipeclose.install(outer, swipeclose.UP, lambda: self.scroll, self.close_menu)
 
     def _drag_closes(self, widget):
         drag = Gtk.GestureDrag()
@@ -426,6 +431,8 @@ class QuickMenu(Gtk.Window):
         self.confirm.set_reveal_child(False)
         self.refresh()
         self.refresh_notifications()
+        self.sheet.reset()
+        swipeclose.replay_animation(self.sheet, "opening", OPEN_MS)
         self.present()
         if self._torch_timer is None:
             self._torch_timer = GLib.timeout_add(TORCH_POLL_MS, self._torch_poll)
@@ -476,6 +483,7 @@ class QuickMenu(Gtk.Window):
             GLib.source_remove(self._torch_timer)
             self._torch_timer = None
         self.sheet.remove_css_class("closing")
+        self.sheet.reset()
         self.set_visible(False)
         self.shell.quick_changed()
         return False

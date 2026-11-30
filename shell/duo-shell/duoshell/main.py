@@ -32,6 +32,7 @@ from . import (  # noqa: E402
     homemodel,
     keyboardmodel,
     laptopkeys,
+    laptopmodel,
     launchermodel,
     lockpad,
     lockstore,
@@ -54,6 +55,7 @@ from .displayprompt import DisplayPrompt  # noqa: E402
 from .dock import Dock, app_index  # noqa: E402
 from .home import HomeScreen  # noqa: E402
 from .launcher import AppGrid, watch_apps  # noqa: E402
+from .launchsplash import LaunchSplash, app_icon  # noqa: E402
 from .notifications import NotificationCenter  # noqa: E402
 from .quickmenu import QuickMenu  # noqa: E402
 from .safetimer import keep_running  # noqa: E402
@@ -77,6 +79,7 @@ class Shell:
         self.app = app
         self.bars = {}
         self.grids = {}
+        self.splashes = {}  # panel name -> LaunchSplash
         self.quicks = {}
         self.docks = {}
         self.overview_labels = {}
@@ -707,6 +710,21 @@ class Shell:
             wc.request("expect_window", output=output, **args)
         except (OSError, RuntimeError, ValueError) as e:
             log("expect_window: %s" % e)
+        if not ms:  # an Android app has its own "Starting" notice
+            self.show_splash(output, desktop_id)
+
+    def show_splash(self, output, desktop_id):
+        """The launch splash on a phone panel (not on a laptop-mode desk)."""
+        icon = app_icon(desktop_id)
+        monitor = self.monitor_named(output)
+        if icon is None or monitor is None or laptopmodel.summary(self.wc_state):
+            log("splash: none for %s on %s (icon %s, panel %s)" % (desktop_id, output, icon is not None, monitor is not None))
+            return
+        log("splash: %s on %s" % (desktop_id, output))
+        splash = self.splashes.get(output)
+        if splash is None:
+            splash = self.splashes[output] = LaunchSplash(self.app, monitor)
+        splash.show_for(icon)
 
     def desk_launch(self, name, info, display):
         """An app started from a desk (its taskbar, its app menu): its
@@ -1223,6 +1241,10 @@ class Shell:
         opened on a panel with the grid open sat under it (the owner,
         2026-11-12: Text Editor under the app grid)."""
         for output in launchermodel.front_outputs(message):
+            splash = self.splashes.get(output)
+            if splash is not None and splash.get_visible():
+                log("splash: window %s in front on %s" % (message.get("window"), output))
+                splash.dismiss()
             menu = self.desk_menus.get(output)
             if menu is not None and menu.get_visible():
                 log("window %s in front on %s: app menu closes" % (message.get("window"), output))

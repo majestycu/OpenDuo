@@ -110,6 +110,37 @@ def wifi_icon(wifi):
     return "network-wireless-offline-symbolic"
 
 
+WPA_ESCAPES = {"\\": "\\", '"': '"', "e": "\x1b", "n": "\n", "r": "\r", "t": "\t"}
+
+
+def wpa_unescape(text):
+    """wpa_supplicant's printf_encode() undone: an SSID with bytes outside
+    printable ASCII ("Ț" is UTF-8 c8 9a) arrives as "\\xc8\\x9a". The bytes
+    are decoded as UTF-8, replacing what is not."""
+    if not text or "\\" not in text:
+        return text
+    out = bytearray()
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "\\" and i + 1 < len(text):
+            nxt = text[i + 1]
+            if nxt == "x" and i + 4 <= len(text):
+                try:
+                    out.append(int(text[i + 2 : i + 4], 16))
+                    i += 4
+                    continue
+                except ValueError:
+                    pass
+            if nxt in WPA_ESCAPES:
+                out += WPA_ESCAPES[nxt].encode()
+                i += 2
+                continue
+        out += ch.encode()
+        i += 1
+    return out.decode("utf-8", errors="replace")
+
+
 def wifi_from_wpa(status, signal):
     """A read_wifi() result from wpa_supplicant's STATUS and SIGNAL_POLL
     replies (either may be None)."""
@@ -138,7 +169,7 @@ def wifi_from_wpa(status, signal):
         rssi = None
     if rssi is not None and rssi <= -1000:  # "no signal" sentinel some drivers report
         rssi = None
-    return {"state": state, "ssid": st.get("ssid"), "rssi": rssi}
+    return {"state": state, "ssid": wpa_unescape(st.get("ssid")), "rssi": rssi}
 
 
 def find_wifi_iface():
