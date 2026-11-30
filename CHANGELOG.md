@@ -17,7 +17,9 @@ Development state: `0.1.0-dev`. The first public release will be 0.1.0.
   icons dip on press instead of drawing a white box; round buttons are
   circles and small buttons pills; WiFi names with non-ASCII letters show
   correctly. Tested on a Surface Duo 2.
-- Compositor: the overview's front-card frame is half as thick (1.5 px
+- Compositor: the overview's cards are bigger (up to 70 % of the window,
+  was 60 %) with smaller buttons (34 px, was 40); the front-card frame is
+  a third as thick (1 px
   logical), and every drop target (window drag, overview, span pad) is one
   light accent tint with a 1 px edge instead of a 2-2.5 px frame.
 

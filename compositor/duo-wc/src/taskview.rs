@@ -60,9 +60,9 @@ const BACKGROUND: [f32; 4] = crate::backend::BACKGROUND;
 const PLACEHOLDER: [f32; 4] = [0.09, 0.098, 0.12, 1.0];
 /// The frame around each panel's front window (the one accent colour).
 const ACCENT: [f32; 4] = crate::fx::ACCENT;
-/// The width of the accent ring around the front card (logical px: 1.5 is
-/// about 4 physical px at the Duo's scale, a clear but light outline).
-const FRAME: f64 = 1.5;
+/// The width of the accent ring around the front card (logical px: 1.0 is
+/// 2.5 physical px at the Duo's scale, a clear but light outline).
+const FRAME: f64 = 1.0;
 /// The cards' corner radius (the buttons are placed by it).
 const CARD_RADIUS: f64 = overview::CARD_RADIUS;
 

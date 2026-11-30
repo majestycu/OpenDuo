@@ -35,7 +35,7 @@ pub const DOCK_RESERVE: f64 = 84.0;
 
 /// A card is never bigger than this share of its window: it must read as an
 /// overview, not as the window itself.
-pub const MAX_SCALE: f64 = 0.6;
+pub const MAX_SCALE: f64 = 0.7;
 
 /// The band above each card's picture for its label (the app's icon and the
 /// window's title, drawn by the shell from the event stream: duo-wc draws no
@@ -46,7 +46,7 @@ pub const LABEL: f64 = 30.0;
 pub const CARD_RADIUS: f64 = 14.0;
 
 /// The round buttons on a card (diameter).
-pub const BUTTON: f64 = 40.0;
+pub const BUTTON: f64 = 34.0;
 /// How far the buttons sit in from the picture's top edges (inside it, so
 /// neighbouring cards' never meet), set by the corner radius: at 6 px (until
 /// 2026-11-12) a button nearly met the rounded corner and seemed to stick
