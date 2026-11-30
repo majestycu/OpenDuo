@@ -10,6 +10,17 @@ and git short hash, for example `20261116.71fc19a`.
 
 Development state: `0.1.0-dev`. The first public release will be 0.1.0.
 
+### Changed in this fork (majestycu/OpenDuo)
+- Shell: the quick menu and the app grid close with a swipe anywhere and
+  follow the finger; open animations replay on every open, shorter and
+  without overshoot; a launch splash shows the app's icon at once; home
+  icons dip on press instead of drawing a white box; round buttons are
+  circles and small buttons pills; WiFi names with non-ASCII letters show
+  correctly. Tested on a Surface Duo 2.
+- Compositor: the overview's front-card frame is half as thick (1.5 px
+  logical), and every drop target (window drag, overview, span pad) is one
+  light accent tint with a 1 px edge instead of a 2-2.5 px frame.
+
 ### Hardware
 - Mainline Linux 7.3 on the Surface Duo 2 (SM8350) with Debian 13 (trixie).
 - Both panels at 90 Hz, GPU acceleration (Mesa freedreno/turnip), touch on both

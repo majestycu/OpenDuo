@@ -60,9 +60,9 @@ const BACKGROUND: [f32; 4] = crate::backend::BACKGROUND;
 const PLACEHOLDER: [f32; 4] = [0.09, 0.098, 0.12, 1.0];
 /// The frame around each panel's front window (the one accent colour).
 const ACCENT: [f32; 4] = crate::fx::ACCENT;
-/// The half a carried card would go to (the accent, see-through;
-/// premultiplied).
-const FRAME: f64 = 3.0;
+/// The width of the accent ring around the front card (logical px: 1.5 is
+/// about 4 physical px at the Duo's scale, a clear but light outline).
+const FRAME: f64 = 1.5;
 /// The cards' corner radius (the buttons are placed by it).
 const CARD_RADIUS: f64 = overview::CARD_RADIUS;
 
@@ -348,19 +348,10 @@ pub fn elements(renderer: &mut GlesRenderer, gfx: &mut Gfx, plan: &Plan, output:
     if let Some(p) = plan.preview {
         // Behind the carried card (it is first), over the others.
         let at = dragged_elements.unwrap_or(out.len());
-        let accent = crate::fx::ACCENT;
         let e = gfx.fx.rounded(
             renderer,
             &format!("{name}/preview"),
-            crate::fx::RoundedBox {
-                rect: p.inset(4.0),
-                radius: 16.0,
-                fill: crate::fx::premul(accent, 0.20),
-                edge: crate::fx::premul(accent, 0.85),
-                border: 2.5,
-                soft: 0.0,
-                invert: false,
-            },
+            crate::fx::drop_box(p.inset(4.0), true),
             scale,
         );
         out.insert(at, e);

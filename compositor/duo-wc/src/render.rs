@@ -239,19 +239,10 @@ pub fn elements(
 
     // Where a carried window would go: over the windows, under the bar.
     if let (Some(gfx), Some(Some(preview))) = (fx_gfx.as_deref_mut(), carry_plan.map(|p| p.preview)) {
-        let accent = crate::fx::ACCENT;
         elements.push(gfx.rounded(
             renderer,
             &format!("drag/{name}/preview"),
-            crate::fx::RoundedBox {
-                rect: preview.inset(6.0),
-                radius: 18.0,
-                fill: crate::fx::premul(accent, 0.22),
-                edge: crate::fx::premul(accent, 0.85),
-                border: 2.5,
-                soft: 0.0,
-                invert: false,
-            },
+            crate::fx::drop_box(preview.inset(6.0), true),
             scale_f,
         ));
     }

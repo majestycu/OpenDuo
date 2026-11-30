@@ -32,6 +32,30 @@ use crate::render::Element;
 /// straight RGB; use [`premul`] for a see-through one.
 pub const ACCENT: [f32; 4] = [0.208, 0.518, 0.894, 1.0];
 
+/// Where a carried window or card would go (a half, a panel, the span pad):
+/// a light accent tint with a hairline edge, the same everywhere.
+pub const DROP_RADIUS: f64 = 20.0;
+/// The drop target's edge (logical px).
+pub const DROP_BORDER: f64 = 1.0;
+/// The drop target's tint and edge alpha, at rest and with the finger over it.
+pub const DROP_FILL: f32 = 0.14;
+pub const DROP_FILL_HOT: f32 = 0.26;
+pub const DROP_EDGE: f32 = 0.45;
+pub const DROP_EDGE_HOT: f32 = 0.75;
+
+/// The rounded box of a drop target over `rect`.
+pub fn drop_box(rect: Rect, hot: bool) -> RoundedBox {
+    RoundedBox {
+        rect,
+        radius: DROP_RADIUS,
+        fill: premul(ACCENT, if hot { DROP_FILL_HOT } else { DROP_FILL }),
+        edge: premul(ACCENT, if hot { DROP_EDGE_HOT } else { DROP_EDGE }),
+        border: DROP_BORDER,
+        soft: 0.0,
+        invert: false,
+    }
+}
+
 /// A colour at `alpha`, premultiplied (what the renderer blends with).
 pub fn premul(c: [f32; 4], alpha: f32) -> [f32; 4] {
     [c[0] * alpha, c[1] * alpha, c[2] * alpha, alpha]
@@ -328,20 +352,7 @@ pub fn span_pad_elements(
             out.push(e);
         }
     }
-    out.push(gfx.rounded(
-        renderer,
-        &format!("{key}/pad"),
-        RoundedBox {
-            rect: pad.inset(2.0),
-            radius: 14.0,
-            fill: premul(ACCENT, if hot { 0.30 } else { 0.12 }),
-            edge: premul(ACCENT, if hot { 0.95 } else { 0.55 }),
-            border: 2.0,
-            soft: 0.0,
-            invert: false,
-        },
-        scale,
-    ));
+    out.push(gfx.rounded(renderer, &format!("{key}/pad"), drop_box(pad.inset(2.0), hot), scale));
     out
 }
 
@@ -385,6 +396,19 @@ mod tests {
     #[test]
     fn premultiplied_colours() {
         assert_eq!(premul([1.0, 0.5, 0.0, 1.0], 0.5), [0.5, 0.25, 0.0, 0.5]);
+    }
+
+    #[test]
+    fn drop_targets_are_a_light_tint_with_a_hairline_edge() {
+        let r = Rect::new(10.0, 20.0, 200.0, 300.0);
+        let rest = drop_box(r, false);
+        let hot = drop_box(r, true);
+        assert_eq!(rest.rect, r);
+        assert!(rest.border > 0.0 && rest.border <= 1.0);
+        // The finger over it shows more, still see-through.
+        assert!(hot.fill[3] > rest.fill[3] && hot.fill[3] < 0.5);
+        assert!(hot.edge[3] > rest.edge[3]);
+        assert!(!rest.invert && rest.soft == 0.0);
     }
 
     #[test]
