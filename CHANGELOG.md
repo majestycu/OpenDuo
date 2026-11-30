@@ -22,6 +22,14 @@ Development state: `0.1.0-dev`. The first public release will be 0.1.0.
   a third as thick (1 px
   logical), and every drop target (window drag, overview, span pad) is one
   light accent tint with a 1 px edge instead of a 2-2.5 px frame.
+- Compositor: a swipe up from the bottom moves the panel's windows with the
+  finger (they shrink and rise, springing back if it stays short); a quick
+  flick goes home even when short (0.6 px/ms); windows open and go home on a
+  quicker spring (90 % in ~140 ms). Built and unit-tested on a Surface Duo 2;
+  the finger-following itself is not yet tried by hand.
+- Shell: the grid and quick menu are built ahead (no hitch on the first
+  swipe), open with less work, the dock animates on every show, and the home
+  long press is 400 ms.
 
 ### Hardware
 - Mainline Linux 7.3 on the Surface Duo 2 (SM8350) with Debian 13 (trixie).
