@@ -36,7 +36,7 @@ DOCK_RESERVE = 92
 # The status bar's height (bar.py): the home surface covers the whole panel
 # (its wallpaper under the bar too) and keeps this much free at the top.
 BAR_HEIGHT = 48
-LONG_PRESS_MS = 450
+LONG_PRESS_MS = 400  # Android's long press
 PICK_SLOP = 10
 FLIP_MS = 550
 ICON = 56

@@ -207,6 +207,7 @@ class QuickMenu(Gtk.Window):
         outer.add_css_class("sheet")
         self.sheet = outer
         self.closing = None
+        self.notes_dirty = True  # the notification cards need building
 
         # Header: time and date, the close arrow. Dragging it up closes.
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -430,7 +431,8 @@ class QuickMenu(Gtk.Window):
         self.sheet.remove_css_class("closing")
         self.confirm.set_reveal_child(False)
         self.refresh()
-        self.refresh_notifications()
+        if self.notes_dirty:
+            self.refresh_notifications()
         self.sheet.reset()
         swipeclose.replay_animation(self.sheet, "opening", OPEN_MS)
         self.present()
@@ -679,6 +681,7 @@ class QuickMenu(Gtk.Window):
         return True
 
     def refresh_notifications(self):
+        self.notes_dirty = False
         child = self.list.get_first_child()
         while child is not None:
             nxt = child.get_next_sibling()

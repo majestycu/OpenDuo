@@ -35,7 +35,7 @@ rebuilt itself under the finger (both are fixed).
 from gi.repository import Gio, GLib, Gtk
 from gi.repository import Gtk4LayerShell as LayerShell
 
-from . import apps, dockmodel, wc
+from . import apps, dockmodel, swipeclose, wc
 from .i18n import _
 from .widgets import icon_button
 
@@ -43,6 +43,7 @@ DOCK_HEIGHT = 64
 LONG_PRESS_S = 0.6
 MARGIN = 8
 PEEK_MS = 5000
+OPEN_MS = 200  # style.css window.duo-dock.opening
 
 
 def app_index():
@@ -252,6 +253,8 @@ class Dock(Gtk.Window):
             self.remove_css_class("home")
         LayerShell.set_exclusive_zone(self, DOCK_HEIGHT if mode == "taskbar" else 0)
         self.populate()
+        if mode != "home" and not self.get_visible():
+            swipeclose.replay_animation(self, "opening", OPEN_MS)
         self.present()
         if self.timer is not None:
             GLib.source_remove(self.timer)

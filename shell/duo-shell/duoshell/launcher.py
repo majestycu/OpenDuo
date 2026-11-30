@@ -462,10 +462,15 @@ class AppGrid(Gtk.Window):
     def open_grid(self):
         self.remove_css_class("closing")
         self.set_view(launchermodel.read_view())
+        had_query = bool(self.query)
         self.search.set_text("")
         self.query = ""
-        self.flow.invalidate_filter()
-        self.listbox.invalidate_filter()
+        if had_query:
+            # Filtering costs a callback per app in both views and a relayout:
+            # only when the last open left a search behind.
+            self.flow.invalidate_filter()
+            self.flow.invalidate_sort()
+            self.listbox.invalidate_filter()
         self.empty.set_visible(False)
         self.list_empty.set_visible(False)
         self.index.set_visible(True)
@@ -480,7 +485,13 @@ class AppGrid(Gtk.Window):
         swipeclose.replay_animation(self, "opening", OPEN_MS)
         self.present()
         GLib.idle_add(self._unfocus)
+        # The bars, homes and docks follow after the first frame: refreshing
+        # them all before present() delayed the grid's rise.
+        GLib.idle_add(self._grid_changed)
+
+    def _grid_changed(self):
         self.shell.grid_changed()
+        return False
 
     def _unfocus(self):
         """The search field loses the focus and takes none until tapped.

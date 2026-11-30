@@ -68,6 +68,9 @@ from .weather import Weather  # noqa: E402
 APP_ID = "org.duo2os.Shell"
 BATTERY_EVERY_S = 30
 WIFI_EVERY_S = 10
+# After a panel appears, its app grid and quick menu are built this much
+# later, while idle: built on first use, they made the first swipe hitch.
+PREBUILD_AFTER_MS = 2000
 
 
 def log(*args):
@@ -354,6 +357,16 @@ class Shell:
             self.ambient_for(name)
         # A display plugged in is a desk from its first frame.
         self.sync_desks()
+        GLib.timeout_add(PREBUILD_AFTER_MS, self.prebuild_sheets)
+        return False
+
+    def prebuild_sheets(self):
+        """Builds (hidden) the app grid and the quick menu of every panel
+        that has none yet, so their first open costs no more than the next."""
+        for name, bar in list(self.bars.items()):
+            if not dockmodel.is_external(name):  # the phone's own panels
+                self.grid_for(bar.monitor)
+                self.quick_for(name)
         return False
 
     # -- the home screen -------------------------------------------------------------
@@ -509,6 +522,8 @@ class Shell:
         for quick in self.quicks.values():
             if quick.get_visible():
                 quick.refresh_notifications()
+            else:
+                quick.notes_dirty = True  # rebuilt on its next open
 
     def toggle_overview(self):
         try:
